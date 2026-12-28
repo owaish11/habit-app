@@ -1643,7 +1643,7 @@
         '<span class="cv">' + money(totals[c]) + '</span></div>';
     }).join("");
     document.getElementById("catEmpty").hidden = cats.length > 0;
-    document.getElementById("catMeta").textContent = cats.length ? cats.length + " categories" : "—";
+    document.getElementById("catMeta").textContent = cats.length ? cats.length + " categor" + (cats.length === 1 ? "y" : "ies") : "—";
 
     document.getElementById("expenseMeta").textContent = list.length + " item" + (list.length === 1 ? "" : "s");
     document.getElementById("expenseList").innerHTML = list.map(function(e){
