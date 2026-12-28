@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#05130f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bloom — habit pond</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a2f2b'/%3E%3Cg fill='%23ff9db1'%3E%3Cellipse cx='16' cy='9' rx='3' ry='5'/%3E%3Cellipse cx='16' cy='23' rx='3' ry='5'/%3E%3Cellipse cx='9' cy='16' rx='5' ry='3'/%3E%3Cellipse cx='23' cy='16' rx='5' ry='3'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23f5c86b'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#04120e;
@@ -134,7 +135,7 @@
     position:relative;
   }
   .plant-btn:active{transform:translateY(1px)}
-  .plant{width:100%;max-width:82px;height:auto;display:block;overflow:visible}
+  .plant{width:100%;max-width:var(--plant-max,82px);height:auto;display:block;overflow:visible}
   .plant .stem{stroke:#2f7f65;stroke-width:2.4;fill:none;stroke-linecap:round;transition:stroke .5s}
   .plant .pad{fill:#2b8a6b;stroke:rgba(170,255,220,.35);stroke-width:1;transition:fill .4s}
   .plant .pad-in{fill:#34a07c;opacity:.65}
@@ -151,9 +152,10 @@
   .plant .glowring{opacity:0;filter:blur(9px);transition:opacity .6s}
   .plant.done .glowring{opacity:.45}
   .plant-name{
-    font-size:10.5px;color:var(--muted);width:100%;max-width:96px;text-align:center;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;
-    padding:0 2px;
+    font-size:10px;line-height:1.18;color:var(--muted);width:100%;max-width:96px;text-align:center;
+    letter-spacing:.005em;padding:0 2px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    min-height:24px;
   }
   .plant-btn.done .plant-name{color:#cfeadd}
   .plant-btn.blooming .plant{animation:pop .6s var(--ease)}
@@ -580,8 +582,22 @@
     }
 
     var glasses = state.water[dayKey()] || 0;
-    var pct = Math.min(100, 30 + Math.round(70 * glasses / MAX_GLASSES));
-    document.getElementById("water").style.height = pct + "%";
+    var n = state.habits.length;
+    if(n && n <= 8){
+      wrap.style.gridTemplateColumns = "repeat(" + n + ", minmax(0,1fr))";
+      wrap.style.setProperty("--plant-max", n <= 5 ? "82px" : "60px");
+    }else{
+      wrap.style.gridTemplateColumns = "";
+      wrap.style.setProperty("--plant-max", "58px");
+    }
+
+    /* the waterline sits just below the blooms, whatever the number of plants */
+    var pondEl = document.getElementById("pond");
+    var plantsH = wrap.offsetHeight - 26;              /* minus the name row */
+    var waterH = Math.max(46, plantsH * 0.58) + glasses * 2.6;
+    var pondH = pondEl.clientHeight;
+    waterH = Math.min(waterH, pondH - 26);
+    document.getElementById("water").style.height = waterH.toFixed(1) + "px";
 
     var done = doneCount(), total = state.habits.length;
     document.getElementById("pondCount").textContent = done + " / " + total;
