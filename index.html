@@ -562,12 +562,15 @@
     var host=$('today-scroll');
     var html='';
 
-    if(installReady && !state.installDismissed){
-      html += '<div class="install" id="install-banner">'
-        + '<div class="txt"><b>Add to your home screen</b>Works offline, opens like an app.</div>'
-        + '<button class="go" id="install-go">Install</button>'
-        + '<button class="x" id="install-x" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>'
-        + '</div>';
+    if(!state.installDismissed && !standalone && (installReady || iosSafari)){
+      var xBtn = '<button class="x" id="install-x" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>';
+      html += (installReady
+        ? '<div class="install" id="install-banner">'
+          + '<div class="txt"><b>Add to your home screen</b>Works offline, opens like an app.</div>'
+          + '<button class="go" id="install-go">Install</button>' + xBtn + '</div>'
+        : '<div class="install" id="install-banner">'
+          + '<div class="txt"><b>Add to your home screen</b>Tap Share, then Add to Home Screen.</div>'
+          + xBtn + '</div>');
     }
 
     if(!total){
@@ -827,6 +830,8 @@
 
   /* ================= install (PWA) ================= */
   var installReady=false, deferredPrompt=null;
+  var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
   if(!standalone){
     window.addEventListener('beforeinstallprompt', function(e){
