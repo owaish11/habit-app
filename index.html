@@ -61,10 +61,11 @@
   #app{position:relative;z-index:1;height:100dvh;max-width:520px;margin:0 auto;overflow:hidden}
   .screen{
     position:absolute;inset:0;display:flex;flex-direction:column;
-    opacity:0;pointer-events:none;transform:translateX(10px);
-    transition:opacity .2s ease,transform .3s var(--ease);
+    opacity:0;pointer-events:none;transform:translateX(10px);visibility:hidden;
+    transition:opacity .2s ease,transform .3s var(--ease),visibility .2s;
   }
-  .screen.on{opacity:1;pointer-events:auto;transform:none}
+  .screen.on{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+  [hidden]{display:none!important}
   .hdr{
     display:flex;align-items:center;gap:12px;
     padding:calc(16px + env(safe-area-inset-top)) 18px 10px;
@@ -178,6 +179,7 @@
   }
   .cell.done{background:var(--hc);color:#fff;font-weight:700}
   .cell.today{box-shadow:inset 0 0 0 1.6px var(--ink-2)}
+  .cell.today.done{box-shadow:inset 0 0 0 1.8px rgba(255,255,255,.92)}
   .cell.blank{background:transparent;pointer-events:none}
   .cell.future{opacity:.42}
   .cell:not(.blank):not(.future):active{transform:scale(.9)}
